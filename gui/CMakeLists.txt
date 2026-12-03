@@ -123,7 +123,10 @@ target_link_libraries(chiaki SDL2::SDL2)
 # lrelease after editing translations (see TRANSLATION-zh_CN.md).
 file(GLOB CHIAKI_QM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/i18n/*.qm")
 if(CHIAKI_QM_FILES)
-	qt_add_resources(chiaki "i18n" PREFIX "/i18n" FILES ${CHIAKI_QM_FILES})
+	qt_add_resources(chiaki "i18n"
+		PREFIX "/i18n"
+		BASE "${CMAKE_CURRENT_SOURCE_DIR}/i18n"
+		FILES ${CHIAKI_QM_FILES})
 endif()
 if(CHIAKI_ENABLE_SPEEX)
   target_link_libraries(chiaki PkgConfig::SpeexDSP)

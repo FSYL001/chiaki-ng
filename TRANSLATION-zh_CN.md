@@ -7,9 +7,10 @@
 
 | 文件 | 改动 |
 |---|---|
-| `gui/CMakeLists.txt` | 增加 `LinguistTools` 查找；把 `gui/i18n/*.ts` 用 `lrelease` 编译后嵌入为 `:/i18n/*.qm`。找不到 LinguistTools 时自动跳过，编译照常成功。 |
+| `gui/CMakeLists.txt` | 把 `gui/i18n/*.qm` 作为 `:/i18n` 资源嵌入二进制。**不依赖 LinguistTools**，任何能编译 chiaki-ng 的环境都能编出中文版。 |
 | `gui/src/main.cpp` | 启动时按「`CHIAKI_LANG` 环境变量 → 系统语言」加载 `:/i18n` 里的翻译，并额外加载 Qt 自带的 `qtbase` 翻译（文件对话框等标准控件也随之中文）。没有匹配的翻译时自动回退英文。 |
-| `gui/i18n/chiaki-ng_zh_CN.ts` | 702 条中文翻译，覆盖 26 个上下文。 |
+| `gui/i18n/chiaki-ng_zh_CN.ts` | 702 条中文翻译，覆盖 26 个上下文（可编辑源）。 |
+| `gui/i18n/chiaki-ng_zh_CN.qm` | 由上面的 `.ts` 用 `lrelease` 编译出的二进制，被打进程序；改翻译后需要重新生成。 |
 | `gui/src/qml/MainView.qml` | 只有一行：把漏掉的 `text: "Create Steam Shortcut"` 包成 `qsTr()`。 |
 
 ## 如何切换语言
@@ -23,18 +24,26 @@
 
 ## 如何编译
 
-需要 Qt 6（含 LinguistTools：`lrelease`、`lupdate`）、FFmpeg、libplacebo、SDL2/3、Vulkan 头文件等，
-与上游要求一致。最小流程：
+需要 Qt 6、FFmpeg、libplacebo、SDL2/3、Vulkan 头文件等，与上游要求完全一致；
+**不需要** Qt LinguistTools（`lrelease` 已随仓库提交）。最小流程：
 
 ```bash
-git clone -b zh-cn https://github.com/FSYL001/chiaki-ng-zh.git
-cd chiaki-ng-zh
+git clone -b zh-cn https://github.com/FSYL001/chiaki-ng.git
+cd chiaki-ng
 git submodule update --init
 cmake -B build -DCHIAKI_ENABLE_FFMPEG_DECODER=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-编译时如果看到 `Updating 'chiaki-ng_zh_CN.ts'...` 是正常的：`qt_add_translations` 会用 `lupdate` 同步一次源字符串。
+## 修改翻译后如何重新生成 `.qm`
+
+```bash
+# 任选其一：Qt 安装目录里的 lrelease，或 pip install PySide6-Essentials 自带的
+lrelease gui/i18n/chiaki-ng_zh_CN.ts -qm gui/i18n/chiaki-ng_zh_CN.qm
+```
+
+改了 QML/C++ 里的英文字符串时，先 `lupdate gui/src -ts gui/i18n/chiaki-ng_zh_CN.ts` 同步，
+再补翻译，最后重新 `lrelease`。
 
 ## 翻译约定
 

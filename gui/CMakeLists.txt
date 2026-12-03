@@ -14,7 +14,6 @@ endif()
 
 find_package(Qt6 COMPONENTS WebEngineQuick)
 find_package(Qt6 COMPONENTS DBus)
-find_package(Qt6 COMPONENTS LinguistTools)
 
 if(WIN32)
 	add_definitions(-DWIN32_LEAN_AND_MEAN)
@@ -118,14 +117,13 @@ if (${Qt6WebEngineQuick_FOUND})
 endif()
 target_link_libraries(chiaki SDL2::SDL2)
 
-# Translations: every .ts file in i18n/ is compiled with lrelease and embedded
-# into the binary as :/i18n/<name>.qm, where main.cpp loads it at startup.
-# Without LinguistTools the build still succeeds and the UI stays English.
-if(Qt6LinguistTools_FOUND)
-	file(GLOB CHIAKI_TS_FILES "${CMAKE_CURRENT_SOURCE_DIR}/i18n/*.ts")
-	if(CHIAKI_TS_FILES)
-		qt_add_translations(chiaki TS_FILES ${CHIAKI_TS_FILES})
-	endif()
+# Translations: the compiled .qm files under i18n/ are embedded as :/i18n/<name>.qm,
+# where main.cpp loads them at startup. Committing the .qm keeps the build free of
+# any LinguistTools/lrelease dependency; regenerate them from the .ts sources with
+# lrelease after editing translations (see TRANSLATION-zh_CN.md).
+file(GLOB CHIAKI_QM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/i18n/*.qm")
+if(CHIAKI_QM_FILES)
+	qt_add_resources(chiaki "i18n" PREFIX "/i18n" FILES ${CHIAKI_QM_FILES})
 endif()
 if(CHIAKI_ENABLE_SPEEX)
   target_link_libraries(chiaki PkgConfig::SpeexDSP)

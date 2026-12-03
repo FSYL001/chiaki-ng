@@ -21,6 +21,9 @@ int main(int argc, char *argv[]) { return real_main(argc, argv); }
 #include <qmlmainwindow.h>
 #include <QApplication>
 #include <QtTypes>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QTranslator>
 
 #ifdef CHIAKI_ENABLE_CLI
 #include <chiaki-cli.h>
@@ -142,6 +145,20 @@ int real_main(int argc, char *argv[])
 	QtWebEngineQuick::initialize();
 #endif
 	QApplication app(argc, argv);
+
+	// UI language: CHIAKI_LANG (e.g. "zh_CN") if set, otherwise the system locale.
+	// Translations are optional: if no matching .qm is embedded, the UI stays English.
+	{
+		const QLocale locale = qEnvironmentVariableIsSet("CHIAKI_LANG")
+			? QLocale(QString::fromLocal8Bit(qgetenv("CHIAKI_LANG")))
+			: QLocale::system();
+		auto *qt_translator = new QTranslator(&app);
+		if(qt_translator->load(locale, "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+			app.installTranslator(qt_translator);
+		auto *chiaki_translator = new QTranslator(&app);
+		if(chiaki_translator->load(locale, "chiaki-ng", "_", ":/i18n"))
+			app.installTranslator(chiaki_translator);
+	}
 
 #ifdef Q_OS_MACOS
 	QGuiApplication::setWindowIcon(QIcon(":/icons/chiaking_macos.svg"));
